@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpsCenter — Incident Monitoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0b0f;
+            --bg2: #111318;
+            --bg3: #181b22;
+            --bg4: #1e2230;
+            --border: rgba(255, 255, 255, 0.06);
+            --border2: rgba(255, 255, 255, 0.1);
+            --text: #e8eaf0;
+            --text2: #8b90a0;
+            --text3: #4d5166;
+            --accent: #4f7cff;
+            --accent-glow: rgba(79, 124, 255, 0.15);
+            --critical: #ff4d6a;
+            --critical-bg: rgba(255, 77, 106, 0.1);
+            --major: #ff9b3d;
+            --major-bg: rgba(255, 155, 61, 0.1);
+            --warning: #ffd60a;
+            --warning-bg: rgba(255, 214, 10, 0.08);
+            --info: #38d9a9;
+            --info-bg: rgba(56, 217, 169, 0.1);
+            --open-color: #ff4d6a;
+            --ack-color: #ff9b3d;
+            --res-color: #38d9a9;
+            --font-mono: 'Space Mono', monospace;
+            --font-body: 'DM Sans', sans-serif;
+            --radius: 10px;
+            --radius-lg: 14px;
+            --sidebar: 220px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 14px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 4px;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: var(--sidebar);
+            min-height: 100vh;
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            height: 100vh;
+        }
+
+        .sidebar-logo {
+            padding: 28px 20px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-mark {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .logo-text {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--text);
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text3);
+            padding: 12px 8px 6px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            color: var(--text2);
+            font-size: 13.5px;
+            font-weight: 400;
+            border: 1px solid transparent;
+            user-select: none;
+        }
+
+        .nav-item svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            opacity: 0.7;
+        }
+
+        .nav-item:hover {
+            background: var(--bg3);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--accent-glow);
+            border-color: rgba(79, 124, 255, 0.25);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .nav-item.active svg {
+            opacity: 1;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--critical-bg);
+            color: var(--critical);
+            font-size: 10px;
+            font-family: var(--font-mono);
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text3);
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--info);
+            animation: livePulse 2s ease infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes livePulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 0 0 rgba(56, 217, 169, 0.4);
+            }
+
+            50% {
+                opacity: 0.7;
+                box-shadow: 0 0 0 4px rgba(56, 217, 169, 0);
+            }
+        }
+
+        /* ── Main ── */
+        .main {
+            margin-left: var(--sidebar);
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Topbar ── */
+        .topbar {
+            height: 60px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 28px;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .topbar-sub {
+            font-size: 12px;
+            color: var(--text3);
+            font-family: var(--font-mono);
+        }
+
+        .topbar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: var(--radius);
+            font-size: 12.5px;
+            font-family: var(--font-body);
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid var(--border2);
+            background: var(--bg3);
+            color: var(--text2);
+            font-weight: 400;
+        }
+
+        .btn:hover {
+            background: var(--bg4);
+            color: var(--text);
+            border-color: var(--border2);
+        }
+
+        .btn svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #3a6aff;
+            border-color: #3a6aff;
+            color: #fff;
+        }
+
+        /* ── Content ── */
+        .content {
+            padding: 28px;
+            flex: 1;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Metric Cards ── */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 22px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .metric-card:hover {
+            border-color: var(--border2);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .metric-card.red::before {
+            background: var(--critical);
+        }
+
+        .metric-card.amber::before {
+            background: var(--major);
+        }
+
+        .metric-card.blue::before {
+            background: var(--accent);
+        }
+
+        .metric-card.green::before {
+            background: var(--info);
+        }
+
+        .metric-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text3);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--text);
+        }
+
+        .metric-card.red .metric-value {
+            color: var(--critical);
+        }
+
+        .metric-card.green .metric-value {
+            color: var(--info);
+        }
+
+        .metric-trend {
+            font-size: 11px;
+            color: var(--text3);
+            margin-top: 8px;
+        }
+
+        .metric-icon {
+            position: absolute;
+            right: 18px;
+            top: 18px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .metric-card.red .metric-icon {
+            background: var(--critical-bg);
+        }
+
+        .metric-card.amber .metric-icon {
+            background: var(--major-bg);
+        }
+
+        .metric-card.blue .metric-icon {
+            background: var(--accent-glow);
+        }
+
+        .metric-card.green .metric-icon {
+            background: var(--info-bg);
+        }
+
+        /* ── Grid layout ── */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+            color: var(--text2);
+        }
+
+        .panel-body {
+            padding: 16px 20px;
+        }
+
+        /* ── Chart ── */
+        .chart-wrap {
+            padding: 16px 20px 20px;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 100px;
+            margin-bottom: 8px;
+        }
+
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bar-body {
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+            min-height: 4px;
+            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .bar-body:hover {
+            filter: brightness(1.2);
+        }
+
+        .bar-count {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text2);
+        }
+
+        .bar-name {
+            font-size: 10px;
+            color: var(--text3);
+            letter-spacing: 0.05em;
+        }
+
+        .bar-crit {
+            background: var(--critical);
+        }
+
+        .bar-major {
+            background: var(--major);
+        }
+
+        .bar-warn {
+            background: var(--warning);
+        }
+
+        .bar-info {
+            background: var(--info);
+        }
+
+        /* ── Donut ── */
+        .donut-wrap {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 16px 20px;
+        }
+
+        .donut-svg {
+            flex-shrink: 0;
+        }
+
+        .donut-legend {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-name {
+            font-size: 12px;
+            color: var(--text2);
+            flex: 1;
+        }
+
+        .legend-val {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* ── Recent Events ── */
+        .event-stream {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stream-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.1s;
+            cursor: pointer;
+        }
+
+        .stream-item:last-child {
+            border-bottom: none;
+        }
+
+        .stream-item:hover {
+            background: var(--bg3);
+        }
+
+        .stream-sev-bar {
+            width: 2px;
+            border-radius: 4px;
+            min-height: 36px;
+            flex-shrink: 0;
+            align-self: stretch;
+        }
+
+        .stream-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .stream-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 3px;
+        }
+
+        .stream-service {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .stream-time {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text3);
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .stream-msg {
+            font-size: 12px;
+            color: var(--text2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stream-id {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text3);
+        }
+
+        /* ── Badges ── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            font-family: var(--font-mono);
+            white-space: nowrap;
+        }
+
+        .badge-critical {
+            background: var(--critical-bg);
+            color: var(--critical);
+            border: 1px solid rgba(255, 77, 106, 0.2);
+        }
+
+        .badge-major {
+            background: var(--major-bg);
+            color: var(--major);
+            border: 1px solid rgba(255, 155, 61, 0.2);
+        }
+
+        .badge-warning {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid rgba(255, 214, 10, 0.15);
+        }
+
+        .badge-info {
+            background: var(--info-bg);
+            color: var(--info);
+            border: 1px solid rgba(56, 217, 169, 0.2);
+        }
+
+        .badge-open {
+            background: rgba(255, 77, 106, 0.08);
+            color: var(--critical);
+            border: 1px solid rgba(255, 77, 106, 0.15);
+        }
+
+        .badge-acknowledged {
+            background: rgba(255, 155, 61, 0.08);
+            color: var(--major);
+            border: 1px solid rgba(255, 155, 61, 0.15);
+        }
+
+        .badge-resolved {
+            background: rgba(56, 217, 169, 0.08);
+            color: var(--info);
+            border: 1px solid rgba(56, 217, 169, 0.15);
+        }
+
+        .badge-healthy {
+            background: rgba(56, 217, 169, 0.08);
+            color: var(--info);
+            border: 1px solid rgba(56, 217, 169, 0.15);
+        }
+
+        .badge-degraded {
+            background: rgba(255, 155, 61, 0.08);
+            color: var(--major);
+            border: 1px solid rgba(255, 155, 61, 0.15);
+        }
+
+        .badge-down {
+            background: rgba(255, 77, 106, 0.08);
+            color: var(--critical);
+            border: 1px solid rgba(255, 77, 106, 0.15);
+        }
+
+        /* ── Events page ── */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .search-wrap svg {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 14px;
+            color: var(--text3);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 32px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 13px;
+            font-family: var(--font-body);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .search-input::placeholder {
+            color: var(--text3);
+        }
+
+        .search-input:focus {
+            border-color: rgba(79, 124, 255, 0.4);
+        }
+
+        select.filter-select {
+            padding: 8px 12px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            color: var(--text2);
+            font-size: 12.5px;
+            font-family: var(--font-body);
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            padding-right: 28px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234d5166' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            transition: border-color 0.15s;
+        }
+
+        select.filter-select:focus {
+            border-color: rgba(79, 124, 255, 0.4);
+            color: var(--text);
+        }
+
+        select.filter-select option {
+            background: var(--bg3);
+            color: var(--text);
+        }
+
+        /* ── Table ── */
+        .table-wrap {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text3);
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: var(--bg3);
+        }
+
+        tbody td {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--text);
+            vertical-align: middle;
+        }
+
+        .td-mono {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text3);
+        }
+
+        .td-svc {
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        .td-msg {
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text2);
+            font-size: 12px;
+        }
+
+        .td-time {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text3);
+            white-space: nowrap;
+        }
+
+        .table-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            background: var(--bg3);
+        }
+
+        .table-info {
+            font-size: 11px;
+            color: var(--text3);
+            font-family: var(--font-mono);
+        }
+
+        /* ── Services page ── */
+        .svc-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .svc-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            transition: border-color 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .svc-card:hover {
+            border-color: var(--border2);
+        }
+
+        .svc-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+        }
+
+        .svc-card.healthy::after {
+            background: var(--info);
+        }
+
+        .svc-card.degraded::after {
+            background: var(--major);
+        }
+
+        .svc-card.down::after {
+            background: var(--critical);
+        }
+
+        .svc-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 14px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .svc-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .svc-stat:last-of-type {
+            border-bottom: none;
+        }
+
+        .svc-stat-label {
+            color: var(--text3);
+        }
+
+        .svc-stat-value {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text2);
+        }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-lg);
+            width: 480px;
+            max-width: 95vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.2s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96) translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 22px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-head h3 {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            color: var(--text2);
+            font-size: 16px;
+            line-height: 1;
+            transition: all 0.15s;
+        }
+
+        .modal-close:hover {
+            background: var(--bg4);
+            color: var(--text);
+        }
+
+        .modal-body {
+            padding: 20px 22px;
+        }
+
+        .modal-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .modal-field:last-of-type {
+            border-bottom: none;
+        }
+
+        .modal-field .k {
+            color: var(--text3);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 600;
+        }
+
+        .modal-field .v {
+            color: var(--text);
+            font-weight: 400;
+            max-width: 260px;
+            text-align: right;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            padding: 16px 22px;
+            border-top: 1px solid var(--border);
+            background: var(--bg3);
+        }
+
+        /* ── Notification toast ── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: 12px 18px;
+            font-size: 13px;
+            color: var(--text);
+            z-index: 9999;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+
+        /* ── Empty state ── */
+        .empty {
+            padding: 40px;
+            text-align: center;
+            color: var(--text3);
+            font-size: 13px;
+        }
+
+        /* ── Spinner ── */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) {
+            .metric-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .svc-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 720px) {
+            :root {
+                --sidebar: 0px;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .metric-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .svc-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">
+                <div class="logo-icon">⬡</div>
+                <div>
+                    <div class="logo-text">OpsCenter</div>
+                    <div class="logo-sub">v2.4.1</div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">Monitoring</div>
+            <div class="nav-item active" onclick="switchPage('dashboard',this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+                Dashboard
+            </div>
+            <div class="nav-item" onclick="switchPage('events',this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+                    <rect x="9" y="3" width="6" height="4" rx="1" />
+                    <path d="M9 12h6M9 16h4" />
+                </svg>
+                Events
+                <span class="nav-badge" id="nav-open-count">42</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('services',this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <path d="M8 21h8M12 17v4" />
+                </svg>
+                Services
+            </div>
+
+            <div class="nav-label" style="margin-top:8px">System</div>
+            <div class="nav-item" onclick="showToast('Settings coming soon')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                        d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                </svg>
+                Settings
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="live-badge">
+                <div class="live-dot"></div>
+                Live — refreshing every 5s
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div>
+                <div class="topbar-title" id="topbar-title">Dashboard</div>
+                <div class="topbar-sub" id="topbar-sub">Real-time incident monitoring</div>
+            </div>
+            <div class="topbar-right">
+                <button class="btn" onclick="generateEvent()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12l7-7 7 7" />
+                    </svg>
+                    Simulate Event
+                </button>
+                <button class="btn btn-primary" onclick="showToast('Exported successfully')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                    </svg>
+                    Export
+                </button>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <!-- DASHBOARD PAGE -->
+            <div id="page-dashboard" class="page active">
+                <div class="metric-grid">
+                    <div class="metric-card blue">
+                        <div class="metric-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4f7cff"
+                                stroke-width="2">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                            </svg>
+                        </div>
+                        <div class="metric-label">Total Events</div>
+                        <div class="metric-value" id="m-total">—</div>
+                        <div class="metric-trend">All time</div>
+                    </div>
+                    <div class="metric-card red">
+                        <div class="metric-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff4d6a"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" y1="8" x2="12" y2="12" />
+                                <line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                        </div>
+                        <div class="metric-label">Open Events</div>
+                        <div class="metric-value" id="m-open">—</div>
+                        <div class="metric-trend">Requires attention</div>
+                    </div>
+                    <div class="metric-card red">
+                        <div class="metric-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff4d6a"
+                                stroke-width="2">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                            </svg>
+                        </div>
+                        <div class="metric-label">Critical</div>
+                        <div class="metric-value" id="m-critical">—</div>
+                        <div class="metric-trend">High severity</div>
+                    </div>
+                    <div class="metric-card green">
+                        <div class="metric-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38d9a9"
+                                stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+                                <polyline points="22 4 12 14.01 9 11.01" />
+                            </svg>
+                        </div>
+                        <div class="metric-label">Resolved</div>
+                        <div class="metric-value" id="m-resolved">—</div>
+                        <div class="metric-trend">Successfully closed</div>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <!-- Severity chart -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Severity Distribution</span>
+                        </div>
+                        <div class="chart-wrap">
+                            <div class="chart-bars" id="chart-bars"></div>
+                            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px" id="chart-legend"></div>
+                        </div>
+                    </div>
+
+                    <!-- Status donut -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Status Breakdown</span>
+                        </div>
+                        <div class="donut-wrap">
+                            <svg class="donut-svg" id="donut-svg" width="100" height="100" viewBox="0 0 100 100"></svg>
+                            <div class="donut-legend" id="donut-legend"></div>
+                        </div>
+                    </div>
+
+                    <!-- Source distribution -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Top Sources</span>
+                        </div>
+                        <div class="panel-body" id="source-bars" style="padding:12px 20px 16px"></div>
+                    </div>
+                </div>
+
+                <!-- Recent stream -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">Event Stream</span>
+                        <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">Latest 8</span>
+                    </div>
+                    <div class="event-stream" id="event-stream"></div>
+                </div>
+            </div>
+
+            <!-- EVENTS PAGE -->
+            <div id="page-events" class="page">
+                <div class="filters">
+                    <div class="search-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21l-4.35-4.35" />
+                        </svg>
+                        <input class="search-input" type="text" id="search-input"
+                            placeholder="Search events, services, messages…" oninput="renderEventsTable()">
+                    </div>
+                    <select class="filter-select" id="f-sev" onchange="renderEventsTable()">
+                        <option value="">All severities</option>
+                        <option>CRITICAL</option>
+                        <option>MAJOR</option>
+                        <option>WARNING</option>
+                        <option>INFO</option>
+                    </select>
+                    <select class="filter-select" id="f-status" onchange="renderEventsTable()">
+                        <option value="">All statuses</option>
+                        <option>OPEN</option>
+                        <option>ACKNOWLEDGED</option>
+                        <option>RESOLVED</option>
+                    </select>
+                    <select class="filter-select" id="f-source" onchange="renderEventsTable()">
+                        <option value="">All sources</option>
+                        <option>ATS</option>
+                        <option>BMS</option>
+                        <option>CMS</option>
+                        <option>DTS</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Event ID</th>
+                                <th>Source</th>
+                                <th>Service</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Message</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-tbody"></tbody>
+                    </table>
+                    <div class="table-footer">
+                        <span class="table-info" id="table-info">— events</span>
+                        <button class="btn" style="font-size:11px;padding:5px 10px"
+                            onclick="showToast('Load more coming soon')">Load more</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERVICES PAGE -->
+            <div id="page-services" class="page">
+                <div class="svc-grid" id="svc-grid"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="maybeCloseModal(event)">
+        <div class="modal" id="modal-box">
+            <div class="modal-head">
+                <h3 id="modal-title">Event Detail</h3>
+                <div class="modal-close" onclick="closeModal()">×</div>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-actions" id="modal-actions"></div>
+        </div>
+    </div>
+
+    <script>
+        // ── Data ──────────────────────────────────────────────────
+        const SERVICES = ['route-service', 'auth-service', 'payment-service', 'notification-service', 'api-gateway', 'scheduler-service'];
+        const SOURCES = ['ATS', 'BMS', 'CMS', 'DTS'];
+        const SEVS = ['INFO', 'WARNING', 'MAJOR', 'CRITICAL'];
+        const STATS = ['OPEN', 'ACKNOWLEDGED', 'RESOLVED'];
+        const MSGS = {
+            CRITICAL: ['Route locking failed', 'Database connection lost', 'Memory overflow detected', 'Service unreachable', 'Circuit breaker open'],
+            MAJOR: ['Response time degraded', 'Queue backlog exceeded', 'Retry threshold reached', 'Partial outage detected', 'Health check failing'],
+            WARNING: ['High CPU usage', 'Slow query detected', 'Cache miss rate elevated', 'Disk usage above 80%', 'Connection pool near limit'],
+            INFO: ['Service restarted', 'Deployment completed', 'Config reload triggered', 'Health check passed', 'Scheduled task completed']
+        };
+        const SEV_COLORS = { CRITICAL: '#ff4d6a', MAJOR: '#ff9b3d', WARNING: '#ffd60a', INFO: '#38d9a9' };
+        const STAT_COLORS = { OPEN: '#ff4d6a', ACKNOWLEDGED: '#ff9b3d', RESOLVED: '#38d9a9' };
+
+        let events = [];
+        let selectedEventId = null;
+        let eventCounter = 1;
+
+        function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function pad(n) { return String(n).padStart(5, '0'); }
+        function fmtTime(ts) {
+            const d = new Date(ts);
+            return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        function fmtDateTime(ts) {
+            const d = new Date(ts);
+            return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' })
+                + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function genEvent(id) {
+            const sev = rnd(SEVS);
+            return {
+                eventId: 'EVT-' + pad(id),
+                source: rnd(SOURCES),
+                service: rnd(SERVICES),
+                severity: sev,
+                message: rnd(MSGS[sev]),
+                status: rnd(STATS),
+                timestamp: new Date(Date.now() - Math.random() * 86400000 * 3).toISOString()
+            };
+        }
+
+        // Seed
+        for (let i = 1; i <= 80; i++) { events.push(genEvent(i)); eventCounter = i + 1; }
+
+        // ── Render Dashboard ─────────────────────────────────────
+        function renderDashboard() {
+            const open = events.filter(e => e.status === 'OPEN').length;
+            const crit = events.filter(e => e.severity === 'CRITICAL').length;
+            const res = events.filter(e => e.status === 'RESOLVED').length;
+
+            document.getElementById('m-total').textContent = events.length.toLocaleString();
+            document.getElementById('m-open').textContent = open;
+            document.getElementById('m-critical').textContent = crit;
+            document.getElementById('m-resolved').textContent = res;
+            document.getElementById('nav-open-count').textContent = open;
+
+            // Severity bars
+            const counts = { INFO: 0, WARNING: 0, MAJOR: 0, CRITICAL: 0 };
+            events.forEach(e => counts[e.severity]++);
+            const maxC = Math.max(...Object.values(counts), 1);
+            const barsEl = document.getElementById('chart-bars');
+            barsEl.innerHTML = SEVS.map(s => {
+                const pct = Math.round(counts[s] / maxC * 100);
+                const cls = { CRITICAL: 'bar-crit', MAJOR: 'bar-major', WARNING: 'bar-warn', INFO: 'bar-info' }[s];
+                return `<div class="bar-col">
+      <div class="bar-count">${counts[s]}</div>
+      <div class="bar-body ${cls}" style="height:${pct}%"></div>
+      <div class="bar-name">${s.slice(0, 4)}</div>
+    </div>`;
+            }).join('');
+            document.getElementById('chart-legend').innerHTML = SEVS.map(s =>
+                `<span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)">
+      <span style="width:7px;height:7px;border-radius:2px;background:${SEV_COLORS[s]};display:inline-block"></span>${s}
+    </span>`
+            ).join('');
+
+            // Donut
+            renderDonut();
+
+            // Source bars
+            const srcCounts = {};
+            SOURCES.forEach(s => srcCounts[s] = 0);
+            events.forEach(e => { if (srcCounts[e.source] !== undefined) srcCounts[e.source]++; });
+            const maxSrc = Math.max(...Object.values(srcCounts), 1);
+            document.getElementById('source-bars').innerHTML = SOURCES.map(s => {
+                const pct = Math.round(srcCounts[s] / maxSrc * 100);
+                return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px">
+        <span style="color:var(--text2);font-family:var(--font-mono)">${s}</span>
+        <span style="color:var(--text3);font-family:var(--font-mono)">${srcCounts[s]}</span>
+      </div>
+      <div style="height:4px;background:var(--bg4);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:4px;transition:width .6s ease"></div>
+      </div>
+    </div>`;
+            }).join('');
+
+            // Event stream
+            const recent = [...events].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 8);
+            document.getElementById('event-stream').innerHTML = recent.map(e => `
+    <div class="stream-item" onclick="openModal('${e.eventId}')">
+      <div class="stream-sev-bar" style="background:${SEV_COLORS[e.severity]}"></div>
+      <div class="stream-body">
+        <div class="stream-top">
+          <span class="stream-service">${e.service}</span>
+          <span class="badge badge-${e.severity.toLowerCase()}">${e.severity}</span>
+          <span class="badge badge-${e.status.toLowerCase()}">${e.status}</span>
+          <span class="stream-time">${fmtTime(e.timestamp)}</span>
+        </div>
+        <div class="stream-msg">${e.message}</div>
+        <div class="stream-id">${e.eventId} · ${e.source}</div>
+      </div>
+    </div>`).join('');
+        }
+
+        function renderDonut() {
+            const counts = { OPEN: 0, ACKNOWLEDGED: 0, RESOLVED: 0 };
+            events.forEach(e => counts[e.status]++);
+            const total = events.length || 1;
+            const R = 36, cx = 50, cy = 50, stroke = 12;
+            const circ = 2 * Math.PI * R;
+            let offset = 0;
+
+            const paths = STATS.map(s => {
+                const pct = counts[s] / total;
+                const dash = pct * circ;
+                const path = `<circle cx="${cx}" cy="${cy}" r="${R}"
+      fill="none"
+      stroke="${STAT_COLORS[s]}"
+      stroke-width="${stroke}"
+      stroke-dasharray="${dash} ${circ - dash}"
+      stroke-dashoffset="${-(offset * circ)}"
+      stroke-linecap="butt"
+      transform="rotate(-90 ${cx} ${cy})"/>`;
+                offset += pct;
+                return path;
+            }).join('');
+
+            document.getElementById('donut-svg').innerHTML = paths +
+                `<text x="50" y="47" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)" font-family="'Space Mono',monospace">${total}</text>
+     <text x="50" y="59" text-anchor="middle" font-size="8" fill="var(--text3)" font-family="'DM Sans',sans-serif">events</text>`;
+
+            document.getElementById('donut-legend').innerHTML = STATS.map(s =>
+                `<div class="legend-item">
+      <div class="legend-dot" style="background:${STAT_COLORS[s]}"></div>
+      <span class="legend-name">${s}</span>
+      <span class="legend-val" style="color:${STAT_COLORS[s]}">${counts[s]}</span>
+    </div>`
+            ).join('');
+        }
+
+        // ── Render Events Table ───────────────────────────────────
+        function renderEventsTable() {
+            const q = (document.getElementById('search-input').value || '').toLowerCase();
+            const sv = document.getElementById('f-sev').value;
+            const st = document.getElementById('f-status').value;
+            const sc = document.getElementById('f-source').value;
+
+            let filtered = events.filter(e => {
+                if (sv && e.severity !== sv) return false;
+                if (st && e.status !== st) return false;
+                if (sc && e.source !== sc) return false;
+                if (q && !(e.eventId.toLowerCase().includes(q) || e.service.toLowerCase().includes(q) || e.message.toLowerCase().includes(q))) return false;
+                return true;
+            }).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            const shown = filtered.slice(0, 25);
+            document.getElementById('events-tbody').innerHTML = shown.length ? shown.map(e => `
+    <tr onclick="openModal('${e.eventId}')">
+      <td class="td-mono">${e.eventId}</td>
+      <td><span style="font-family:var(--font-mono);font-size:11px;color:var(--text2)">${e.source}</span></td>
+      <td class="td-svc">${e.service}</td>
+      <td><span class="badge badge-${e.severity.toLowerCase()}">${e.severity}</span></td>
+      <td><span class="badge badge-${e.status.toLowerCase()}">${e.status}</span></td>
+      <td class="td-msg" title="${e.message}">${e.message}</td>
+      <td class="td-time">${fmtDateTime(e.timestamp)}</td>
+    </tr>`).join('') : `<tr><td colspan="7" class="empty">No events match the current filters.</td></tr>`;
+
+            document.getElementById('table-info').textContent = `Showing ${shown.length} of ${filtered.length} events`;
+        }
+
+        // ── Render Services ───────────────────────────────────────
+        function renderServices() {
+            const svcMap = {};
+            SERVICES.forEach(s => svcMap[s] = { name: s, evts: [] });
+            events.forEach(e => { if (svcMap[e.service]) svcMap[e.service].evts.push(e); });
+
+            document.getElementById('svc-grid').innerHTML = Object.values(svcMap).map(s => {
+                const openEvts = s.evts.filter(e => e.status === 'OPEN');
+                const hasCrit = openEvts.some(e => e.severity === 'CRITICAL');
+                const status = hasCrit ? 'DEGRADED' : openEvts.length > 0 ? 'DEGRADED' : 'HEALTHY';
+                const latest = [...s.evts].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+                const latestSev = latest ? latest.severity : '—';
+                const cls = status.toLowerCase();
+                return `<div class="svc-card ${cls}">
+      <div class="svc-name">
+        ${s.name}
+        <span class="badge badge-${cls}">${status}</span>
+      </div>
+      <div class="svc-stat"><span class="svc-stat-label">Open incidents</span><span class="svc-stat-value" style="color:${openEvts.length ? 'var(--critical)' : 'var(--info)'}">${openEvts.length}</span></div>
+      <div class="svc-stat"><span class="svc-stat-label">Total events</span><span class="svc-stat-value">${s.evts.length}</span></div>
+      <div class="svc-stat"><span class="svc-stat-label">Latest severity</span>
+        <span>${latest ? `<span class="badge badge-${latestSev.toLowerCase()}">${latestSev}</span>` : '—'}</span>
+      </div>
+      <div class="svc-stat"><span class="svc-stat-label">Last event</span><span class="svc-stat-value">${latest ? fmtDateTime(latest.timestamp) : '—'}</span></div>
+    </div>`;
+            }).join('');
+        }
+
+        // ── Modal ────────────────────────────────────────────────
+        function openModal(id) {
+            const e = events.find(ev => ev.eventId === id);
+            if (!e) return;
+            selectedEventId = id;
+            document.getElementById('modal-title').textContent = e.eventId;
+            document.getElementById('modal-body').innerHTML = `
+    <div class="modal-field"><span class="k">Source</span><span class="v">${e.source}</span></div>
+    <div class="modal-field"><span class="k">Service</span><span class="v">${e.service}</span></div>
+    <div class="modal-field"><span class="k">Severity</span><span class="v"><span class="badge badge-${e.severity.toLowerCase()}">${e.severity}</span></span></div>
+    <div class="modal-field"><span class="k">Status</span><span class="v" id="modal-status-val"><span class="badge badge-${e.status.toLowerCase()}">${e.status}</span></span></div>
+    <div class="modal-field"><span class="k">Message</span><span class="v" style="text-align:right">${e.message}</span></div>
+    <div class="modal-field"><span class="k">Timestamp</span><span class="v">${fmtDateTime(e.timestamp)}</span></div>
+  `;
+            const actions = document.getElementById('modal-actions');
+            if (e.status === 'OPEN') {
+                actions.innerHTML = `
+      <button class="btn" onclick="updateStatus('ACKNOWLEDGED')">Acknowledge</button>
+      <button class="btn" onclick="updateStatus('RESOLVED')">Resolve</button>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="closeModal()">Close</button>`;
+            } else if (e.status === 'ACKNOWLEDGED') {
+                actions.innerHTML = `
+      <button class="btn" onclick="updateStatus('RESOLVED')">Resolve</button>
+      <button class="btn btn-primary" style="margin-left:auto" onclick="closeModal()">Close</button>`;
+            } else {
+                actions.innerHTML = `<button class="btn btn-primary" style="margin-left:auto" onclick="closeModal()">Close</button>`;
+            }
+            document.getElementById('modal-overlay').classList.add('open');
+        }
+
+        function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); selectedEventId = null; }
+        function maybeCloseModal(e) { if (e.target === document.getElementById('modal-overlay')) closeModal(); }
+
+        function updateStatus(newStatus) {
+            if (!selectedEventId) return;
+            const e = events.find(ev => ev.eventId === selectedEventId);
+            if (!e) return;
+            e.status = newStatus;
+            document.getElementById('modal-status-val').innerHTML = `<span class="badge badge-${newStatus.toLowerCase()}">${newStatus}</span>`;
+            showToast(`${e.eventId} marked as ${newStatus}`);
+            renderDashboard();
+            if (document.getElementById('page-events').classList.contains('active')) renderEventsTable();
+            if (document.getElementById('page-services').classList.contains('active')) renderServices();
+            // Refresh modal actions
+            const actions = document.getElementById('modal-actions');
+            if (newStatus === 'ACKNOWLEDGED') {
+                actions.innerHTML = `<button class="btn" onclick="updateStatus('RESOLVED')">Resolve</button><button class="btn btn-primary" style="margin-left:auto" onclick="closeModal()">Close</button>`;
+            } else {
+                actions.innerHTML = `<button class="btn btn-primary" style="margin-left:auto" onclick="closeModal()">Close</button>`;
+            }
+        }
+
+        // ── Navigation ──────────────────────────────────────────
+        const PAGE_META = {
+            dashboard: { title: 'Dashboard', sub: 'Real-time incident monitoring' },
+            events: { title: 'Events', sub: 'Browse, filter and manage incidents' },
+            services: { title: 'Services', sub: 'Service health and status' },
+        };
+
+        function switchPage(name, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            if (el) el.classList.add('active');
+            const meta = PAGE_META[name];
+            document.getElementById('topbar-title').textContent = meta.title;
+            document.getElementById('topbar-sub').textContent = meta.sub;
+            if (name === 'events') renderEventsTable();
+            if (name === 'services') renderServices();
+        }
+
+        // ── Generate new event ─────────────────────────────────
+        function generateEvent() {
+            const e = genEvent(eventCounter++);
+            e.status = 'OPEN';
+            e.timestamp = new Date().toISOString();
+            events.unshift(e);
+            renderDashboard();
+            if (document.getElementById('page-events').classList.contains('active')) renderEventsTable();
+            if (document.getElementById('page-services').classList.contains('active')) renderServices();
+            showToast(`New event: ${e.eventId} [${e.severity}] from ${e.source}`);
+        }
+
+        // ── Toast ────────────────────────────────────────────────
+        function showToast(msg) {
+            const old = document.querySelector('.toast');
+            if (old) old.remove();
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.innerHTML = `<span style="color:var(--info)">●</span> ${msg}`;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3100);
+        }
+
+        // ── Auto-refresh ─────────────────────────────────────────
+        setInterval(() => {
+            const e = genEvent(eventCounter++);
+            e.timestamp = new Date(Date.now() - Math.random() * 60000).toISOString();
+            events.unshift(e);
+            if (events.length > 300) events.pop();
+            if (document.getElementById('page-dashboard').classList.contains('active')) renderDashboard();
+            else if (document.getElementById('page-events').classList.contains('active')) renderEventsTable();
+            else if (document.getElementById('page-services').classList.contains('active')) renderServices();
+        }, 5000);
+
+        // ── Init ─────────────────────────────────────────────────
+        renderDashboard();
+    </script>
+</body>
+
+</html>
