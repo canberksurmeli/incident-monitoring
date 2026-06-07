@@ -16,7 +16,7 @@ gating, and the real-time client. Page-specific behaviour lives in
 - **Vite + React + TypeScript**.
 - **Tailwind CSS** for styling, with the design tokens below.
 - **React Query** for server state; **socket.io-client** for live deltas.
-- **React Router** for routing; **Recharts** for charts.
+- **React Router** for routing; **hand-rolled SVG/CSS** charts (no charting library).
 
 ## Design tokens (from the mockup)
 

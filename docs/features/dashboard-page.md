@@ -16,8 +16,8 @@ live recent-events feed.
 ## Sections
 
 - **Summary cards:** Total Events, Open Events, Critical Events (from the summary).
-- **Severity distribution chart:** Recharts, from `bySeverity`, colored with the severity
-  tokens (CRITICAL/MAJOR/WARNING/INFO).
+- **Severity distribution chart:** hand-rolled SVG/CSS bars, from `bySeverity`, colored with the
+  severity tokens (CRITICAL/MAJOR/WARNING/INFO).
 - **Status breakdown chart:** from `byStatus` (mirrors the mockup's "Status Breakdown").
 - **Service health summary:** the `services[]` (`ServiceSummary`) as compact rows/badges,
   status-colored; links into the [service-status-page](./service-status-page.md).

@@ -107,6 +107,8 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated, queryClient, highlightEvent]);
 
   return (
-    <RealtimeContext.Provider value={{ connected, newEventIds }}>{children}</RealtimeContext.Provider>
+    <RealtimeContext.Provider value={{ connected, newEventIds }}>
+      {children}
+    </RealtimeContext.Provider>
   );
 }

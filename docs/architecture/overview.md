@@ -89,7 +89,7 @@ what it does), see [modules](./modules.md).
 | State / cache       | Redis                 | Fast current-state lookups and atomic aggregated counters.                |
 | Persistence         | PostgreSQL + TypeORM  | Durable, queryable event history; TypeORM gives a natural repository layer. |
 | Real-time           | WebSocket             | Push new events and summary changes to the dashboard instantly.           |
-| Frontend            | React + Vite + TS     | Fast dev experience; React Query for server state, Recharts for charts.   |
+| Frontend            | React + Vite + TS     | Fast dev experience; React Query for server state, hand-rolled SVG charts. |
 
 ## Data model
 

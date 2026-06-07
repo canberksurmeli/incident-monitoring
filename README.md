@@ -182,11 +182,22 @@ WebSocket real-time · PostgreSQL persistence · Swagger/OpenAPI · unit + integ
 dead-letter topic · Kafka retry/backoff · structured logging + metrics + health · AI assistant ·
 CI pipeline · architecture diagram · Kubernetes manifests · dark/light theming.
 
-## Known limitations & improvements
+## Known limitations
 
+- **No distributed tracing**: observability covers structured JSON logs, Prometheus metrics and
+correlation IDs (`requestId` / `eventId`), but there are no spans/traces. A request or event can
+be *filtered* across logs by its correlation id, yet not viewed as a single timed, cross-service
+trace. OpenTelemetry was a deliberate scope decision (see improvements below).
+- **Retry, not a circuit breaker**: transient failures use bounded exponential-backoff retry +
+graceful Redis degradation, but there is no true circuit breaker (open/half-open state).
+- **Non-transactional Redis projection**: the Postgres→Redis counter update is not atomic.
+Counters self-heal via the bootstrap rebuild-from-Postgres, but there is no periodic
+reconciliation while running.
+- **Frontend a11y gaps**: the event detail modal has no Esc-to-close / focus-trap / `role="dialog"`,
+and table rows are click-only (not keyboard-focusable).
 - **In-place status update**: no status-transition history (a `status_history` audit table is
 a noted upgrade).
-- `**ILIKE` search**: fine at this scale; full-text / trigram indexing would scale further.
+- **`ILIKE` search**: fine at this scale; full-text / trigram indexing would scale further.
 - **Producer** `eventId` is an in-memory sequence (resets on restart).
 - **JWT access token only** (no refresh token).
 - **Single Kafka broker** (KRaft) for the local stack; the consumer group is multi-instance
@@ -194,6 +205,19 @@ ready.
 - **K8s manifests** assume external/managed Kafka/Redis/Postgres (no in-cluster stateful infra).
 - AI `openai-oauth` mode is intentionally out of scope; the evaluated stack uses `mock` or an
 API key.
+
+## Possible improvements
+
+- **OpenTelemetry tracing** with a collector + Jaeger, context propagated through Kafka message
+headers for end-to-end `producer → Kafka → consumer → Postgres/Redis → WebSocket` traces.
+- **`status_history` audit table** to record every status transition (who/when/from→to).
+- **Full-text / trigram (`pg_trgm`) search index** instead of `ILIKE` for large event volumes.
+- **Circuit breaker** (e.g. `opossum`) around Postgres, Redis and the external AI provider.
+- **Periodic counter reconciliation** job to correct any Postgres↔Redis drift without a restart.
+- **Refresh-token rotation** on top of the current access-token-only JWT flow.
+- **Accessibility pass**: dialog semantics + focus management for the modal, keyboard-navigable
+event rows.
+- **Helm chart** and optional in-cluster stateful infra for a self-contained Kubernetes deploy.
 
 ## Acceptance self-check
 
