@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Dark theme (default) — matches docs/design/dashboard.html */
+  :root {
+    --bg: 10 11 15;
+    --surface: 17 19 24;
+    --elevated: 24 27 34;
+    --raised: 30 34 48;
+    --border: 32 35 44;
+    --text: 232 234 240;
+    --muted: 139 144 160;
+    --faint: 90 95 115;
+    --primary: 79 124 255;
+    --critical: 255 77 106;
+    --major: 255 155 61;
+    --warning: 255 214 10;
+    --info: 56 217 169;
+    --healthy: 56 217 169;
+    --degraded: 255 155 61;
+    --down: 255 77 106;
+    /* Incident status — GitHub-issue palette, distinct from severity.
+       RESOLVED is a muted gray so completed incidents read as inactive/done. */
+    --open: 63 185 80;
+    --ack: 210 153 34;
+    --resolved: 125 133 144;
+    color-scheme: dark;
+  }
+
+  /* Light theme */
+  .light {
+    --bg: 244 247 251;
+    --surface: 255 255 255;
+    --elevated: 241 245 249;
+    --raised: 226 232 240;
+    --border: 226 232 240;
+    --text: 30 41 59;
+    --muted: 100 116 139;
+    --faint: 148 163 184;
+    --primary: 37 99 235;
+    --critical: 220 38 38;
+    --major: 234 88 12;
+    --warning: 202 138 4;
+    --info: 13 148 136;
+    --healthy: 13 148 136;
+    --degraded: 234 88 12;
+    --down: 220 38 38;
+    /* Incident status — GitHub-issue palette, distinct from severity.
+       RESOLVED is a muted gray so completed incidents read as inactive/done. */
+    --open: 31 136 61;
+    --ack: 154 103 0;
+    --resolved: 101 109 118;
+    color-scheme: light;
+  }
+
+  html {
+    font-size: 14px;
+  }
+  body {
+    @apply bg-bg text-text font-body antialiased;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded bg-raised;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply overflow-hidden rounded-lg border border-border bg-surface;
+  }
+  .panel-header {
+    @apply flex items-center justify-between border-b border-border px-5 py-4;
+  }
+  .panel-title {
+    @apply text-xs font-semibold uppercase tracking-wider text-muted;
+  }
+  .card {
+    @apply rounded-lg border border-border bg-surface p-5;
+  }
+  .input {
+    @apply rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text outline-none transition placeholder:text-faint focus:border-primary/50 focus:ring-2 focus:ring-primary/15;
+  }
+  .btn {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3.5 py-2 text-[12.5px] text-muted transition hover:bg-raised hover:text-text disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-primary bg-primary px-3.5 py-2 text-[12.5px] font-medium text-white transition hover:opacity-90 disabled:opacity-50;
+  }
+}
