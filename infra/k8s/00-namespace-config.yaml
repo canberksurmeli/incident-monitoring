@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: incident-monitoring
+---
+# Non-secret config. Infra (Kafka/Redis/Postgres) is assumed external/managed —
+# point these at managed endpoints. We do not run stateful infra in-cluster here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: incident-config
+  namespace: incident-monitoring
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  CORS_ORIGIN: "http://incident.local"
+  KAFKA_BROKERS: "kafka:9092"
+  KAFKA_TOPIC: "incident-events"
+  KAFKA_DLQ_TOPIC: "incident-events.dlq"
+  KAFKA_GROUP_ID: "incident-backend"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  POSTGRES_HOST: "postgres"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "incident"
+  AI_PROVIDER: "mock"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: incident-secrets
+  namespace: incident-monitoring
+type: Opaque
+stringData:
+  POSTGRES_USER: "incident"
+  POSTGRES_PASSWORD: "incident"
+  JWT_SECRET: "change-me-in-production"
+  ADMIN_PASSWORD: "admin123"
+  VIEWER_PASSWORD: "viewer123"
+  AI_API_KEY: ""

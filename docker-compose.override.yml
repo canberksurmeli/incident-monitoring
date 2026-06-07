@@ -1,0 +1,51 @@
+# Development override — auto-merged by `docker compose up`.
+# Runs the apps in WATCH mode with the source bind-mounted, so code changes
+# hot-reload WITHOUT rebuilding images. node_modules stay inside the container
+# (only `src` + config are mounted), so native deps are never shadowed.
+#
+#   docker compose up -d --build      # dev + hot reload (this file is applied)
+#   docker compose -f docker-compose.yml up --build   # production images only
+#
+# After the first build, edit apps/*/src or packages/shared/src and the change
+# is picked up live. (Shared-package changes restart the Node apps; a deep change
+# to tsconfig/nest-cli still needs a rebuild.)
+
+services:
+  backend:
+    build:
+      target: build
+    command: >
+      sh -c "pnpm --filter @incident/shared run build &&
+             pnpm --filter @incident/shared exec tsc -p tsconfig.json --watch --preserveWatchOutput &
+             pnpm --filter @incident/backend exec nest start --watch --preserveWatchOutput"
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./apps/backend/src:/repo/apps/backend/src
+      - ./packages/shared/src:/repo/packages/shared/src
+
+  producer:
+    build:
+      target: build
+    command: >
+      sh -c "pnpm --filter @incident/shared run build &&
+             pnpm --filter @incident/producer exec nest start --watch --preserveWatchOutput"
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ./apps/producer/src:/repo/apps/producer/src
+      - ./packages/shared/src:/repo/packages/shared/src
+
+  frontend:
+    build:
+      target: build
+    command: sh -c "pnpm --filter @incident/frontend exec vite --host 0.0.0.0 --port 5173"
+    ports: !override
+      - "5173:5173"
+    volumes:
+      - ./apps/frontend/src:/repo/apps/frontend/src
+      - ./apps/frontend/index.html:/repo/apps/frontend/index.html
+      - ./apps/frontend/vite.config.ts:/repo/apps/frontend/vite.config.ts
+      - ./apps/frontend/tailwind.config.ts:/repo/apps/frontend/tailwind.config.ts
+      - ./apps/frontend/postcss.config.js:/repo/apps/frontend/postcss.config.js
+      - ./packages/shared/src:/repo/packages/shared/src
