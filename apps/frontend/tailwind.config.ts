@@ -49,10 +49,25 @@ export default {
           from: { opacity: "0", transform: "translateY(4px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
+        // Glow pulse for a freshly arrived event. Uses box-shadow only (an inner
+        // ring + soft outer glow) so it layers over the severity background tint
+        // without replacing it. `--primary` keeps it on-brand in both themes.
+        eventFlash: {
+          "0%": {
+            boxShadow:
+              "inset 0 0 0 1.5px rgb(var(--primary) / 0.55), 0 0 16px -2px rgb(var(--primary) / 0.5)",
+          },
+          "100%": {
+            boxShadow:
+              "inset 0 0 0 1.5px rgb(var(--primary) / 0), 0 0 16px -2px rgb(var(--primary) / 0)",
+          },
+        },
       },
       animation: {
         "live-pulse": "livePulse 2s ease infinite",
         "fade-in": "fadeIn 0.2s ease",
+        // Two quick pulses (~2.2s total), then it settles back to no shadow.
+        "event-flash": "eventFlash 1.1s ease-out 2",
       },
     },
   },

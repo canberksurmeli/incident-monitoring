@@ -1,7 +1,7 @@
 import { type IncidentEvent, Severity } from "@incident/shared";
-import { relativeTime } from "../lib/format";
 import { rowUrgencyClass } from "../lib/urgency";
 import { SeverityBadge, StatusBadge } from "./badges";
+import { RelativeTime } from "./relative-time";
 
 const SEVERITY_VAR: Record<Severity, string> = {
   [Severity.CRITICAL]: "--critical",
@@ -10,12 +10,20 @@ const SEVERITY_VAR: Record<Severity, string> = {
   [Severity.INFO]: "--info",
 };
 
-export function StreamItem({ event, onClick }: { event: IncidentEvent; onClick: () => void }) {
+export function StreamItem({
+  event,
+  onClick,
+  isNew = false,
+}: {
+  event: IncidentEvent;
+  onClick: () => void;
+  isNew?: boolean;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-start gap-3 border-b border-border px-5 py-3 text-left transition last:border-0 hover:bg-elevated ${rowUrgencyClass(event.severity, event.status)}`}
+      className={`flex w-full items-start gap-3 border-b border-border px-5 py-3 text-left transition last:border-0 hover:bg-elevated ${rowUrgencyClass(event.severity, event.status)} ${isNew ? "animate-event-flash" : ""}`}
     >
       <span
         className="mt-0.5 w-0.5 self-stretch rounded"
@@ -27,7 +35,7 @@ export function StreamItem({ event, onClick }: { event: IncidentEvent; onClick: 
           <SeverityBadge severity={event.severity} />
           <StatusBadge status={event.status} />
           <span className="ml-auto shrink-0 font-mono text-[10px] text-faint">
-            {relativeTime(event.timestamp)}
+            <RelativeTime iso={event.timestamp} />
           </span>
         </div>
         <div className="truncate text-xs text-muted">{event.message}</div>

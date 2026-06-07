@@ -7,6 +7,24 @@ with **WebSocket** real-time updates, JWT auth, and a grounded AI assistant.
 
 > Built for a senior take-home assignment. One `docker compose up` brings up the whole stack.
 
+## Screenshots
+
+**Dashboard** — real-time overview: live metric cards, severity/status charts, top sources, and a streaming event feed (new events flash on arrival).
+
+![Dashboard](dashboard.png)
+
+**Events** — filterable, paginated incident log with severity/status badges and live relative timestamps.
+
+![Events](events.png)
+
+**Services** — per-service health: open incidents, total events, latest severity, and last-seen time, with Healthy / Degraded / Down status.
+
+![Service status](services.png)
+
+**Settings** — appearance (dark/light theme) and demo controls: drive the event producer and view seeded credentials. Shown here in light theme.
+
+![Settings](settings.png)
+
 ## Architecture
 
 ```mermaid
@@ -59,7 +77,7 @@ per-feature docs under `[docs/](docs/)`.
 Prerequisites: Docker & Docker Compose.
 
 ```bash
-docker compose up --build
+docker compose up -d --build
 ```
 
 Then open:
@@ -100,13 +118,13 @@ Watch the dashboard counts, charts, service health, and event stream update live
 Compose ships working defaults; copy `.env.example` → `.env` at the repo root to override.
 
 
-| Variable                             | Default     | Purpose                                        |
-| ------------------------------------ | ----------- | ---------------------------------------------- |
-| `JWT_SECRET`                         | dev value   | JWT signing secret                             |
-| `ADMIN_PASSWORD` / `VIEWER_PASSWORD` | demo values | Seeded user passwords                          |
-| `POSTGRES_USER/PASSWORD/DB`          | `incident`  | Database credentials                           |
-| `AI_PROVIDER`                        | `mock`      | `mock` | `openai` | `openrouter` | `anthropic` |
-| `AI_API_KEY`                         | *(unset)*   | Key for a real AI provider (else `mock`)       |
+| Variable                             | Default     | Purpose                                  |
+| ------------------------------------ | ----------- | ---------------------------------------- |
+| `JWT_SECRET`                         | dev value   | JWT signing secret                       |
+| `ADMIN_PASSWORD` / `VIEWER_PASSWORD` | demo values | Seeded user passwords                    |
+| `POSTGRES_USER/PASSWORD/DB`          | `incident`  | Database credentials                     |
+| `AI_PROVIDER`                        | `mock`      | `mock`                                   |
+| `AI_API_KEY`                         | *(unset)*   | Key for a real AI provider (else `mock`) |
 
 
 The AI assistant runs **keyless** by default (`mock`, rule-based, grounded in real data). Set

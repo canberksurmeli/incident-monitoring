@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SeverityBadge, StatusBadge } from "../components/badges";
 import { EventDetailModal } from "../components/event-detail-modal";
+import { RelativeTime } from "../components/relative-time";
 import { EmptyState, ErrorState, LoadingState } from "../components/states";
 import { type EventsFilter, useEvents } from "../hooks/use-events";
-import { formatStamp, relativeTime } from "../lib/format";
+import { formatStamp } from "../lib/format";
 import { rowUrgencyClass } from "../lib/urgency";
+import { useRealtime } from "../realtime/use-realtime";
 
 function readFilter(params: URLSearchParams): EventsFilter {
   const number = (key: string, fallback: number) => {
@@ -28,6 +30,7 @@ export function EventsPage() {
   const [params, setParams] = useSearchParams();
   const filter = readFilter(params);
   const { data, isLoading, isError } = useEvents(filter);
+  const { newEventIds } = useRealtime();
   const [selected, setSelected] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState(filter.search ?? "");
 
@@ -138,7 +141,7 @@ export function EventsPage() {
                 <tr
                   key={event.eventId}
                   onClick={() => setSelected(event.eventId)}
-                  className={`cursor-pointer border-b border-border/60 hover:bg-elevated ${rowUrgencyClass(event.severity, event.status)}`}
+                  className={`cursor-pointer border-b border-border/60 hover:bg-elevated ${rowUrgencyClass(event.severity, event.status)} ${newEventIds.has(event.eventId) ? "animate-event-flash" : ""}`}
                 >
                   <td className="px-4 py-3 font-mono text-xs">{event.eventId}</td>
                   <td className="px-4 py-3">{event.source}</td>
@@ -154,7 +157,7 @@ export function EventsPage() {
                     className="cursor-default px-4 py-3 text-xs text-faint"
                     title={formatStamp(event.timestamp)}
                   >
-                    {relativeTime(event.timestamp)}
+                    <RelativeTime iso={event.timestamp} />
                   </td>
                 </tr>
               ))}

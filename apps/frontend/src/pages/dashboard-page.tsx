@@ -8,12 +8,14 @@ import { EmptyState, ErrorState, Skeleton } from "../components/states";
 import { StreamItem } from "../components/stream-item";
 import { useSummary } from "../hooks/use-dashboard";
 import { useEvents } from "../hooks/use-events";
+import { useRealtime } from "../realtime/use-realtime";
 
 const RECENT_LIMIT = 8;
 
 export function DashboardPage() {
   const summary = useSummary();
   const recent = useEvents({ page: 1, pageSize: RECENT_LIMIT, sort: DEFAULT_SORT });
+  const { newEventIds } = useRealtime();
   const [selected, setSelected] = useState<string | null>(null);
   const s = summary.data;
 
@@ -96,6 +98,7 @@ export function DashboardPage() {
             <StreamItem
               key={event.eventId}
               event={event}
+              isNew={newEventIds.has(event.eventId)}
               onClick={() => setSelected(event.eventId)}
             />
           ))}
